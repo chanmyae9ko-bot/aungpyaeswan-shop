@@ -1,0 +1,1641 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>အောင်ပြည့်စွမ်း လျှပ်စစ် ပစ္စည်းနှင့် DIY ပစ္စည်း</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Myanmar:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Noto Sans Myanmar', 'Inter', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .line-clamp-2 {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    /* Smooth scrollbar hiding for category strip */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0 cursor-pointer" id="brand-btn">
+        <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+          <i data-lucide="store" class="w-5 h-5"></i>
+        </div>
+        <div class="min-w-0">
+          <h1 id="header-shop-name" class="text-base sm:text-lg font-bold text-slate-900 truncate leading-tight">အောင်ပြည့်စွမ်း လျှပ်စစ် ပစ္စည်းနှင့် DIY ပစ္စည်း</h1>
+          <p class="text-[11px] text-slate-500 truncate hidden sm:block">Viber / Telegram ဖြင့် အလွယ်တကူ မှာယူနိုင်ပါသည်</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <!-- View Switch / Admin Button -->
+        <button id="toggle-admin-btn" class="hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 transition">
+          <i data-lucide="settings" class="w-4 h-4"></i>
+          <span id="toggle-admin-label">Admin</span>
+        </button>
+
+        <!-- Cart Button -->
+        <button id="open-cart-btn" class="relative inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition">
+          <i data-lucide="shopping-cart" class="w-4 h-4"></i>
+          <span class="hidden sm:inline">ခြင်းတောင်း</span>
+          <span id="cart-badge" class="min-w-[20px] h-5 px-1.5 rounded-full bg-rose-500 text-white text-[11px] font-bold flex items-center justify-center">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-5">
+
+    <!-- ================= CUSTOMER STOREFRONT VIEW ================= -->
+    <section id="shop-view" class="space-y-5">
+      <!-- Shop Banner -->
+      <div class="rounded-2xl bg-gradient-to-r from-indigo-600 via-violet-600 to-purple-600 p-5 sm:p-6 text-white shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="space-y-1">
+          <span class="inline-flex items-center gap-1.5 text-xs font-medium bg-white/15 px-2.5 py-1 rounded-full">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> အွန်လိုင်း အော်ဒါစနစ်
+          </span>
+          <h2 id="banner-shop-name" class="text-xl sm:text-2xl font-bold">အောင်ပြည့်စွမ်း လျှပ်စစ် ပစ္စည်းနှင့် DIY ပစ္စည်း</h2>
+          <p id="banner-note" class="text-sm text-indigo-100">ပစ္စည်းများကို စိတ်ကြိုက်ရွေးချယ် ခြင်းတောင်းထဲထည့်ပြီး Viber သို့မဟုတ် Telegram မှ တိုက်ရိုက်မှာယူနိုင်ပါသည်။</p>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <a id="banner-viber-link" href="#" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/95 hover:bg-white text-purple-700 text-xs sm:text-sm font-semibold shadow-sm transition">
+            <i data-lucide="phone-call" class="w-4 h-4"></i> Viber
+          </a>
+          <a id="banner-telegram-link" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-sky-400 hover:bg-sky-300 text-slate-950 text-xs sm:text-sm font-semibold shadow-sm transition">
+            <i data-lucide="send" class="w-4 h-4"></i> Telegram
+          </a>
+        </div>
+      </div>
+
+      <!-- Search & Categories -->
+      <div class="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
+        <div class="relative flex-1 max-w-md">
+          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+          <input id="search-input" type="text" placeholder="ပစ္စည်းအမည် ရှာဖွေရန်..." class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition" />
+        </div>
+        <div id="category-filters" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 sm:pb-0">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <!-- Product Grid -->
+      <div id="product-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
+        <!-- Populated dynamically -->
+      </div>
+
+      <!-- Empty Search State -->
+      <div id="empty-products-state" class="hidden text-center py-14 bg-white rounded-2xl border border-dashed border-slate-300">
+        <i data-lucide="package-open" class="w-10 h-10 text-slate-400 mx-auto mb-2"></i>
+        <p class="text-sm text-slate-600 font-medium">ရှာဖွေသော ပစ္စည်း မတွေ့ရှိပါ။</p>
+      </div>
+    </section>
+
+    <!-- ================= ADMIN PANEL VIEW ================= -->
+    <section id="admin-view" class="hidden space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm">
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="cloud-status-dot" class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+            <h2 class="text-lg sm:text-xl font-bold text-slate-900">Admin စီမံခန့်ခွဲမှု</h2>
+            <span id="cloud-status-badge" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200">Local Demo Mode</span>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-500 mt-0.5">ဒီနေရာမှာ ပုံနဲ့ ဈေးနှုန်း ပြင်လိုက်တာနဲ့ Customer ဘက်မှာ ချက်ချင်း Update ဖြစ်ပါတယ်။</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="admin-add-product-btn" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm transition">
+            <i data-lucide="plus" class="w-4 h-4"></i> ပစ္စည်းအသစ်ထည့်မည်
+          </button>
+          <button id="admin-back-shop-btn" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-sm font-medium transition">
+            <i data-lucide="eye" class="w-4 h-4"></i> ဆိုင်မျက်နှာကြည့်မည်
+          </button>
+        </div>
+      </div>
+
+      <!-- Admin Tabs -->
+      <div class="flex items-center gap-2 border-b border-slate-200">
+        <button data-admin-tab="products" class="admin-tab-btn px-4 py-2.5 text-sm font-semibold border-b-2 border-indigo-600 text-indigo-600 transition">
+          ပစ္စည်းစာရင်း (<span id="admin-product-count">0</span>)
+        </button>
+        <button data-admin-tab="settings" class="admin-tab-btn px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-700 transition">
+          ဆိုင်အချက်အလက် (Viber / Telegram)
+        </button>
+        <button data-admin-tab="cloud" class="admin-tab-btn px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-700 transition flex items-center gap-1.5">
+          <i data-lucide="cloud" class="w-4 h-4"></i> Cloud Sync (Firebase)
+        </button>
+      </div>
+
+      <!-- Admin Tab: Products List -->
+      <div id="admin-tab-products" class="space-y-4">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm text-left">
+              <thead class="bg-slate-50 text-slate-600 text-xs uppercase border-b border-slate-200">
+                <tr>
+                  <th class="px-4 py-3 font-semibold">ပစ္စည်း</th>
+                  <th class="px-4 py-3 font-semibold">အမျိုးအစား</th>
+                  <th class="px-4 py-3 font-semibold">ဈေးနှုန်း (ကျပ်)</th>
+                  <th class="px-4 py-3 font-semibold">အခြေအနေ</th>
+                  <th class="px-4 py-3 font-semibold text-right">ပြင်ဆင်ရန်</th>
+                </tr>
+              </thead>
+              <tbody id="admin-product-tbody" class="divide-y divide-slate-100">
+                <!-- Populated dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Admin Tab: Shop Settings -->
+      <div id="admin-tab-settings" class="hidden max-w-2xl space-y-5">
+        <form id="settings-form" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
+          <h3 class="font-bold text-slate-900">ဆိုင်နှင့် ဆက်သွယ်ရန် အချက်အလက်များ</h3>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-semibold text-slate-700 mb-1">ဆိုင်အမည်</label>
+              <input id="setting-shop-name" type="text" required class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Viber ဖုန်းနံပါတ် (Country Code ပါထည့်ပါ)</label>
+              <input id="setting-viber" type="text" placeholder="+959976631021" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none" />
+              <p class="text-[11px] text-slate-500 mt-1">ဥပမာ: 959401234567 (+ မထည့်လည်းရ)</p>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Telegram Username (@ မပါဘဲ)</label>
+              <input id="setting-telegram" type="text" placeholder="kophoekhwar7" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none" />
+              <p class="text-[11px] text-slate-500 mt-1">ဥပမာ: @myshopmm ဆိုရင် myshopmm</p>
+            </div>
+
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Banner စာသား / ပို့ဆောင်ခ မှတ်ချက်</label>
+              <textarea id="setting-note" rows="2" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none"></textarea>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Admin Password / PIN ပြောင်းရန်</label>
+              <input id="setting-pin" type="text" required minlength="4" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none" />
+            </div>
+          </div>
+
+          <div class="pt-2 flex flex-wrap items-center gap-3">
+            <button type="submit" class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm transition">
+              <i data-lucide="save" class="w-4 h-4"></i> သိမ်းဆည်းမည်
+            </button>
+          </div>
+        </form>
+
+        <!-- Backup / Restore -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-3">
+          <h3 class="font-bold text-slate-900">ဒေတာ Backup / ပြန်တင်ရန်</h3>
+          <p class="text-xs text-slate-500">ပစ္စည်းစာရင်းတွေကို JSON file အနေနဲ့ သိမ်းထားနိုင်သလို တခြားဖုန်း/ကွန်ပျူတာဆီ ပြန်တင်နိုင်ပါတယ်။</p>
+          <div class="flex flex-wrap gap-2">
+            <button id="export-json-btn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs sm:text-sm font-medium text-slate-700 transition">
+              <i data-lucide="download" class="w-4 h-4"></i> Backup ထုတ်မည် (JSON)
+            </button>
+            <label class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs sm:text-sm font-medium text-slate-700 cursor-pointer transition">
+              <i data-lucide="upload" class="w-4 h-4"></i> Backup ပြန်တင်မည်
+              <input id="import-json-input" type="file" accept=".json,application/json" class="hidden" />
+            </label>
+            <button id="reset-demo-btn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-xs sm:text-sm font-medium text-rose-700 transition">
+              <i data-lucide="rotate-ccw" class="w-4 h-4"></i> နမူနာအတိုင်း ပြန်ထားမည်
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Admin Tab: Cloud Sync (Firebase) -->
+      <div id="admin-tab-cloud" class="hidden max-w-2xl space-y-5">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <h3 class="font-bold text-slate-900 flex items-center gap-2">
+                <i data-lucide="database" class="w-4 h-4 text-indigo-600"></i> Firebase Cloud Sync ချိတ်ဆက်ရန်
+              </h3>
+              <p class="text-xs text-slate-500 mt-1">ချိတ်ဆက်ပြီးရင် Admin ဘက်ကနေ ပစ္စည်းပုံ/ဈေးနှုန်း ပြင်လိုက်တာနဲ့ Customer အားလုံးရဲ့ ဖုန်းမှာ အလိုလို Realtime Update ဖြစ်ပါမယ်။</p>
+            </div>
+            <span id="cloud-panel-badge" class="shrink-0 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-200">မချိတ်ရသေးပါ</span>
+          </div>
+
+          <div class="space-y-2">
+            <label class="block text-xs font-semibold text-slate-700">Firebase Config ထည့်ရန် (Firebase Console မှ Copy ကူးထည့်ပါ)</label>
+            <textarea id="firebase-config-input" rows="7" placeholder='{
+  "apiKey": "AIzaSy...",
+  "authDomain": "my-shop.firebaseapp.com",
+  "projectId": "my-shop",
+  "storageBucket": "my-shop.firebasestorage.app",
+  "messagingSenderId": "123456789",
+  "appId": "1:123456789:web:abcdef"
+}' class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-mono bg-slate-50 focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none"></textarea>
+            <p id="cloud-error-msg" class="text-xs text-rose-600 hidden"></p>
+          </div>
+
+          <div class="flex flex-wrap gap-2">
+            <button id="connect-firebase-btn" type="button" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm transition">
+              <i data-lucide="plug" class="w-4 h-4"></i> ချိတ်ဆက်မည် (Connect)
+            </button>
+            <button id="push-cloud-btn" type="button" class="hidden inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-sm transition">
+              <i data-lucide="cloud-upload" class="w-4 h-4"></i> လက်ရှိပစ္စည်းများ Cloud ပေါ်တင်မည်
+            </button>
+            <button id="disconnect-firebase-btn" type="button" class="hidden inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-sm font-medium transition">
+              <i data-lucide="unplug" class="w-4 h-4"></i> ဖြုတ်မည်
+            </button>
+          </div>
+        </div>
+
+        <!-- Export Ready-to-Deploy Live index.html -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-3">
+          <h3 class="font-bold text-slate-900 flex items-center gap-2">
+            <i data-lucide="rocket" class="w-4 h-4 text-emerald-600"></i> Website အစစ်အနေနဲ့ အခမဲ့ တင်ရန် (index.html)
+          </h3>
+          <p class="text-xs text-slate-600 leading-relaxed">Firebase Config ချိတ်ဆက်ပြီးရင် အောက်ကခလုတ်ကို နှိပ်ပြီး <strong>index.html</strong> ဖိုင်ကို ဒေါင်းလုဒ်ဆွဲပါ။ အဲဒီဖိုင်ကို <strong>Netlify Drop</strong> သို့မဟုတ် <strong>GitHub Pages</strong> ပေါ် တင်လိုက်ရင် Customer အားလုံး ဝင်သုံးလို့ရတဲ့ ကိုယ်ပိုင် Website Link (Free) ရပါပြီ။</p>
+          <button id="download-live-html-btn" type="button" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold shadow-sm transition">
+            <i data-lucide="download" class="w-4 h-4"></i> Live Website ဖိုင် ထုတ်ယူမည် (index.html)
+          </button>
+        </div>
+
+        <!-- Quick Firestore Rules Guide -->
+        <div class="bg-slate-50 rounded-2xl border border-slate-200 p-4 space-y-2">
+          <div class="flex items-center justify-between">
+            <h4 class="text-xs font-bold text-slate-800">Firestore Rules (စတင်စမ်းသပ်ရန်)</h4>
+            <button id="copy-rules-btn" type="button" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800">Copy ကူးမည်</button>
+          </div>
+          <pre id="firestore-rules-code" class="bg-white border border-slate-200 rounded-xl p-3 text-[11px] font-mono text-slate-700 overflow-x-auto">rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /shop/{docId} {
+      allow read, write: if true;
+    }
+    match /products/{productId} {
+      allow read, write: if true;
+    }
+  }
+}</pre>
+          <p class="text-[11px] text-slate-500">သတိပြုရန်: ဒီ Rules က စမ်းသပ်ရလွယ်အောင် အဖွင့်ထားတာဖြစ်ပြီး ရေရှည်သုံးမယ်ဆိုရင် Firebase Auth နဲ့ ပြန်ကန့်သတ်ဖို့ အကြံပြုပါတယ်။</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-slate-200 py-5 mt-8">
+    <div class="max-w-6xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <p id="footer-copy">© 2026 အောင်ပြည့်စွမ်း လျှပ်စစ် ပစ္စည်းနှင့် DIY ပစ္စည်း — Demo Preview (Browser တွင် ယာယီသိမ်းထားသည်)</p>
+      <p id="footer-sync-status">Firebase Cloud Sync ချိတ်ဆက်နိုင်ပါသည်။</p>
+    </div>
+  </footer>
+
+  <!-- ================= CART DRAWER ================= -->
+  <div id="cart-backdrop" class="fixed inset-0 bg-slate-900/50 backdrop-blur-[1px] z-40 hidden"></div>
+  <aside id="cart-drawer" class="fixed top-0 right-0 h-full w-full max-w-md bg-white shadow-2xl z-50 transform translate-x-full transition-transform duration-200 flex flex-col">
+    <div class="p-4 border-b border-slate-200 flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <i data-lucide="shopping-bag" class="w-5 h-5 text-indigo-600"></i>
+        <h3 class="text-base font-bold text-slate-900">ဝယ်ယူမည့် ခြင်းတောင်း</h3>
+        <span id="cart-drawer-count" class="text-xs font-semibold bg-indigo-50 text-indigo-700 px-2 py-0.5 rounded-full">0</span>
+      </div>
+      <button id="close-cart-btn" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500 transition">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+    </div>
+
+    <div class="flex-1 overflow-y-auto p-4 space-y-4">
+      <!-- Cart Items -->
+      <div id="cart-items-list" class="space-y-3"></div>
+
+      <!-- Empty Cart -->
+      <div id="cart-empty-state" class="text-center py-12">
+        <div class="w-14 h-14 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
+          <i data-lucide="shopping-cart" class="w-7 h-7"></i>
+        </div>
+        <p class="text-sm font-medium text-slate-600">ခြင်းတောင်းထဲ ပစ္စည်းမရှိသေးပါ။</p>
+        <p class="text-xs text-slate-400 mt-1">နှစ်သက်ရာ ပစ္စည်းများကို "ခြင်းတောင်းထဲထည့်" နှိပ်ပြီး ရွေးချယ်ပါ။</p>
+      </div>
+
+      <!-- Customer Order Form (visible when cart has items) -->
+      <div id="checkout-form-box" class="hidden pt-3 border-t border-slate-200 space-y-3">
+        <h4 class="text-sm font-bold text-slate-900">မှာယူသူ အချက်အလက်</h4>
+        <div>
+          <input id="cust-name" type="text" placeholder="အမည် (ဥပမာ - မောင်မောင်)" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 outline-none" />
+        </div>
+        <div>
+          <input id="cust-phone" type="tel" placeholder="ဖုန်းနံပါတ် (ဥပမာ - 09...)" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 outline-none" />
+        </div>
+        <div>
+          <textarea id="cust-address" rows="2" placeholder="ပို့ဆောင်ရမည့် လိပ်စာ / မြို့နယ်" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 outline-none"></textarea>
+        </div>
+        <div>
+          <input id="cust-note" type="text" placeholder="မှတ်ချက် (ရှိလျှင် - အရောင်၊ ဆိုဒ်၊ ငွေချေပုံစံ)" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 outline-none" />
+        </div>
+      </div>
+    </div>
+
+    <!-- Cart Footer -->
+    <div id="cart-footer" class="hidden border-t border-slate-200 bg-slate-50 p-4 space-y-3">
+      <div class="flex items-center justify-between">
+        <span class="text-sm text-slate-600 font-medium">စုစုပေါင်း ကျသင့်ငွေ</span>
+        <span id="cart-total-price" class="text-lg font-bold text-indigo-700">0 ကျပ်</span>
+      </div>
+      <div class="grid grid-cols-2 gap-2.5">
+        <button id="order-viber-btn" type="button" class="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-sm font-semibold shadow-sm transition">
+          <i data-lucide="phone-call" class="w-4 h-4"></i> Viber မှာမည်
+        </button>
+        <button id="order-telegram-btn" type="button" class="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-600 text-white text-sm font-semibold shadow-sm transition">
+          <i data-lucide="send" class="w-4 h-4"></i> Telegram မှာမည်
+        </button>
+      </div>
+      <button id="copy-order-btn" type="button" class="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 text-xs font-medium transition">
+        <i data-lucide="copy" class="w-3.5 h-3.5"></i> အော်ဒါစာသား Copy ကူးရန်
+      </button>
+    </div>
+  </aside>
+
+  <!-- ================= ADMIN LOGIN MODAL ================= -->
+  <div id="admin-login-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-[1px] p-4">
+    <div class="bg-white rounded-2xl shadow-xl max-w-sm w-full p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+          <i data-lucide="lock" class="w-4 h-4 text-indigo-600"></i> Admin ဝင်ရောက်ရန်
+        </h3>
+        <button id="close-login-modal" class="p-1 rounded-lg hover:bg-slate-100 text-slate-500">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <p class="text-xs text-slate-500">စမ်းသပ်ရန် မူလ PIN ကုဒ်: <strong class="text-slate-800 bg-slate-100 px-1.5 py-0.5 rounded">1234</strong></p>
+      <form id="admin-login-form" class="space-y-3">
+        <input id="admin-pin-input" type="password" inputmode="numeric" placeholder="PIN ကုဒ် ထည့်ပါ" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 outline-none" />
+        <p id="admin-login-error" class="text-xs text-rose-600 hidden">PIN ကုဒ် မှားနေပါသည်။ ပြန်စစ်ပေးပါ။</p>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition">ဝင်မည်</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= ADD / EDIT PRODUCT MODAL ================= -->
+  <div id="product-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-[1px] p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl shadow-xl max-w-lg w-full p-5 sm:p-6 my-8 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 id="product-modal-title" class="text-base font-bold text-slate-900">ပစ္စည်းအသစ်ထည့်မည်</h3>
+        <button id="close-product-modal" class="p-1 rounded-lg hover:bg-slate-100 text-slate-500">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <form id="product-form" class="space-y-3.5">
+        <input id="prod-id" type="hidden" />
+
+        <!-- Image Preview & Upload -->
+        <div class="flex flex-col sm:flex-row gap-4 items-center bg-slate-50 p-3 rounded-xl border border-slate-200">
+          <div class="w-24 h-24 rounded-xl overflow-hidden bg-white border border-slate-200 flex items-center justify-center shrink-0">
+            <img id="prod-img-preview" src="" alt="Preview" class="w-full h-full object-cover hidden" />
+            <div id="prod-img-placeholder" class="text-slate-400 flex flex-col items-center gap-1">
+              <i data-lucide="image" class="w-7 h-7"></i>
+              <span class="text-[10px]">ပုံမရှိသေး</span>
+            </div>
+          </div>
+          <div class="flex-1 w-full space-y-2">
+            <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-xs font-semibold text-slate-700 cursor-pointer transition">
+              <i data-lucide="upload" class="w-3.5 h-3.5"></i> ဖုန်း/ကွန်ပျူတာမှ ပုံရွေးမည်
+              <input id="prod-img-file" type="file" accept="image/*" class="hidden" />
+            </label>
+            <input id="prod-img-url" type="url" placeholder="သို့မဟုတ် Image URL လင့်ခ်ထည့်ပါ (https://...)" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-xs bg-white focus:ring-2 focus:ring-indigo-500 outline-none" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-semibold text-slate-700 mb-1">ပစ္စည်းအမည် *</label>
+            <input id="prod-name" type="text" required placeholder="ဥပမာ - ကော်ဖီဖျော်စက်" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 outline-none" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">ဈေးနှုန်း (ကျပ်) *</label>
+            <input id="prod-price" type="number" min="0" step="100" required placeholder="15000" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 outline-none" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">အမျိုးအစား</label>
+            <input id="prod-category" type="text" placeholder="ဥပမာ - အဝတ်အထည်" list="category-suggestions" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 outline-none" />
+            <datalist id="category-suggestions"></datalist>
+          </div>
+
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-semibold text-slate-700 mb-1">ပစ္စည်းအကြောင်းအရာ အတိုချုပ်</label>
+            <textarea id="prod-desc" rows="2" placeholder="အရောင်၊ ဆိုဒ်၊ အသုံးပြုပုံ..." class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 outline-none"></textarea>
+          </div>
+        </div>
+
+        <label class="inline-flex items-center gap-2 cursor-pointer select-none pt-1">
+          <input id="prod-instock" type="checkbox" checked class="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500" />
+          <span class="text-sm font-medium text-slate-700">ပစ္စည်းလက်ကျန်ရှိသည် (In Stock)</span>
+        </label>
+
+        <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+          <button type="button" id="cancel-product-modal" class="px-4 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-sm font-medium text-slate-700 transition">မလုပ်တော့ပါ</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm transition">သိမ်းဆည်းမည်</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= ORDER SUMMARY MODAL (Viber / Telegram) ================= -->
+  <div id="order-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-[1px] p-4">
+    <div class="bg-white rounded-2xl shadow-xl max-w-md w-full p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 id="order-modal-title" class="text-base font-bold text-slate-900">အော်ဒါပို့ရန် အသင့်ဖြစ်ပါပြီ</h3>
+        <button id="close-order-modal" class="p-1 rounded-lg hover:bg-slate-100 text-slate-500">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <p id="order-modal-hint" class="text-xs text-slate-600">အော်ဒါစာသားကို အလိုလို Copy ကူးထားပြီးပါပြီ။ အောက်ကခလုတ်ကိုနှိပ်ပြီး ဆိုင်ဘက်သို့ Paste လုပ်ကာ ပို့ပေးလိုက်ပါ။</p>
+      <pre id="order-modal-text" class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs text-slate-800 whitespace-pre-wrap max-h-60 overflow-y-auto font-sans leading-relaxed"></pre>
+      <div class="flex flex-col sm:flex-row gap-2">
+        <a id="order-modal-open-link" href="#" target="_blank" rel="noopener noreferrer" class="flex-1 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition">
+          <i data-lucide="external-link" class="w-4 h-4"></i> <span id="order-modal-open-label">App ဖွင့်မည်</span>
+        </a>
+        <button id="order-modal-copy-again" type="button" class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-sm font-medium transition">
+          <i data-lucide="copy" class="w-4 h-4"></i> Copy
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= DELETE CONFIRM MODAL ================= -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-[1px] p-4">
+    <div class="bg-white rounded-2xl shadow-xl max-w-sm w-full p-5 space-y-4">
+      <h3 class="text-base font-bold text-slate-900">ဖျက်ရန် သေချာပါသလား?</h3>
+      <p id="confirm-modal-message" class="text-sm text-slate-600"></p>
+      <div class="flex justify-end gap-2">
+        <button id="confirm-cancel-btn" class="px-4 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-sm font-medium text-slate-700">မဖျက်ပါ</button>
+        <button id="confirm-ok-btn" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold">ဖျက်မည်</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[60] px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs sm:text-sm font-medium shadow-lg opacity-0 pointer-events-none transition-opacity duration-200"></div>
+
+  <script>
+    // Helper to create crisp inline SVG placeholder product images (zero broken external links)
+    function makeProductArt(bg1, bg2, emoji, label) {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="320" viewBox="0 0 400 320">
+        <defs>
+          <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="${bg1}"/>
+            <stop offset="100%" stop-color="${bg2}"/>
+          </linearGradient>
+        </defs>
+        <rect width="400" height="320" fill="url(#g)"/>
+        <circle cx="200" cy="140" r="78" fill="rgba(255,255,255,0.22)"/>
+        <text x="200" y="160" text-anchor="middle" font-size="68">${emoji}</text>
+        <text x="200" y="258" text-anchor="middle" font-family="sans-serif" font-size="18" font-weight="600" fill="rgba(255,255,255,0.92)">${label}</text>
+      </svg>`;
+      return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+    }
+
+    const STORAGE_KEY = 'mm_viber_tg_shop_v3';
+    const FB_CONFIG_KEY = 'mm_viber_tg_shop_fb_cfg_v1';
+    // When downloaded as live index.html, this gets embedded automatically:
+    const EMBEDDED_FIREBASE_CONFIG = {"apiKey": "AIzaSyCu5EkZ2hK54XOesFYoZhCJlvTNKhHb8A0", "authDomain": "my-shop-f55fb.firebaseapp.com", "projectId": "my-shop-f55fb", "storageBucket": "my-shop-f55fb.firebasestorage.app", "messagingSenderId": "748204165201", "appId": "1:748204165201:web:ed79b968aea42398a59070", "measurementId": "G-FXD18E3D6Q"};
+
+    const DEFAULT_DATA = {
+      settings: {
+        shopName: 'အောင်ပြည့်စွမ်း လျှပ်စစ် ပစ္စည်းနှင့် DIY ပစ္စည်း',
+        viberNumber: '+959976631021',
+        telegramUsername: 'kophoekhwar7',
+        bannerNote: 'ပစ္စည်းများကို စိတ်ကြိုက်ရွေးချယ် ခြင်းတောင်းထဲထည့်ပြီး Viber သို့မဟုတ် Telegram မှ တိုက်ရိုက်မှာယူနိုင်ပါသည်။',
+        adminPin: '1234'
+      },
+      products: [
+        {
+          id: 'p1',
+          name: 'ချည်သား ရှပ်အင်္ကျီ (အဖြူ)',
+          category: 'အဝတ်အထည်',
+          price: 25000,
+          description: 'နွေရာသီ ဝတ်ရအေးမြတဲ့ ချည်သားစစ်စစ်။ Size: M / L / XL',
+          image: makeProductArt('#6366f1', '#818cf8', '👕', 'Cotton Shirt'),
+          inStock: true
+        },
+        {
+          id: 'p2',
+          name: 'အလှပြင် Sunscreen SPF 50+',
+          category: 'အလှကုန်',
+          price: 18500,
+          description: 'နေလောင်ဒဏ်ကာကွယ်ပြီး အသားအရေ မစေးကပ်ဘဲ ကြည်လင်စေသည်။',
+          image: makeProductArt('#f59e0b', '#fbbf24', '🧴', 'Sunscreen'),
+          inStock: true
+        },
+        {
+          id: 'p3',
+          name: 'အိမ်တွင်းသုံး ဓာတ်ဘူး (500ml)',
+          category: 'အိမ်သုံးပစ္စည်း',
+          price: 14000,
+          description: 'ရေနွေး/ရေအေး ၁၂ နာရီအထိ အပူချိန်ထိန်းနိုင်သည်။',
+          image: makeProductArt('#10b981', '#34d399', '🥤', 'Flask 500ml'),
+          inStock: true
+        },
+        {
+          id: 'p4',
+          name: 'လက်ကိုင်အိတ် (Leather Style)',
+          category: 'ဖက်ရှင်',
+          price: 32000,
+          description: 'နေ့စဉ်ကိုင်လို့လှပြီး ပစ္စည်းအများကြီးဆံ့တဲ့ စတိုင်ကျအိတ်။',
+          image: makeProductArt('#ec4899', '#f472b6', '👜', 'Handbag'),
+          inStock: true
+        },
+        {
+          id: 'p5',
+          name: 'Wireless Earbuds (Bluetooth)',
+          category: 'အီလက်ထရောနစ်',
+          price: 29000,
+          description: 'အသံကြည်လင်ပြီး ဘက်ထရီ ကြာရှည်ခံသည်။',
+          image: makeProductArt('#0ea5e9', '#38bdf8', '🎧', 'Earbuds'),
+          inStock: true
+        },
+        {
+          id: 'p6',
+          name: 'သဘာဝ ပျားရည်စစ်စစ် (၁ ပုလင်း)',
+          category: 'အစားအသောက်',
+          price: 12000,
+          description: 'ဓာတုဆေးမပါသော တောင်ပေါ်ပျားရည်စစ်စစ်။',
+          image: makeProductArt('#d97706', '#f59e0b', '🍯', 'Pure Honey'),
+          inStock: false
+        }
+      ]
+    };
+
+    // App State
+    let appData = loadData();
+    let cart = {}; // { productId: quantity }
+    let selectedCategory = 'အားလုံး';
+    let searchQuery = '';
+    let isAdminView = false;
+    let isAdminAuthenticated = false;
+    let uploadedImageDataUrl = '';
+    let pendingDeleteId = null;
+    let fbConfig = loadSavedFirebaseConfig();
+    let fbDb = null;
+    let fbConnected = false;
+    let fbUnsubProducts = null;
+    let fbUnsubSettings = null;
+
+    function loadData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.settings && Array.isArray(parsed.products)) {
+            return parsed;
+          }
+        }
+      } catch (e) {
+        // Ignore storage errors in restricted environments
+      }
+      return JSON.parse(JSON.stringify(DEFAULT_DATA));
+    }
+
+    function saveData() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+      } catch (e) {
+        showToast('သတိပြုရန်: ပုံအရွယ်အစား ကြီးလွန်းသဖြင့် ယာယီသာ သိမ်းနိုင်ပါသည်။');
+      }
+    }
+
+    function formatMMK(amount) {
+      return Number(amount || 0).toLocaleString('en-US') + ' ကျပ်';
+    }
+
+    let toastTimer = null;
+    function showToast(message) {
+      const el = document.getElementById('toast');
+      el.textContent = message;
+      el.classList.remove('opacity-0');
+      el.classList.add('opacity-100');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.remove('opacity-100');
+        el.classList.add('opacity-0');
+      }, 2600);
+    }
+
+    function copyText(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    // ================= RENDER FUNCTIONS =================
+    function renderAll() {
+      renderHeaderAndBanner();
+      renderCategories();
+      renderProducts();
+      renderCart();
+      renderAdminProducts();
+      populateSettingsForm();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function normalizeViberNumber(raw) {
+      let n = String(raw || '').replace(/[^0-9+]/g, '');
+      if (!n) return '';
+      if (n.startsWith('09')) n = '+959' + n.slice(2);
+      else if (n.startsWith('959')) n = '+' + n;
+      else if (!n.startsWith('+') && n.startsWith('9')) n = '+95' + n;
+      return n;
+    }
+
+    function formatViberChatUrl(raw) {
+      const n = normalizeViberNumber(raw);
+      return n ? `viber://chat?number=${encodeURIComponent(n)}` : '';
+    }
+
+    function renderHeaderAndBanner() {
+      const s = appData.settings;
+      document.getElementById('header-shop-name').textContent = s.shopName;
+      document.getElementById('banner-shop-name').textContent = s.shopName;
+      document.getElementById('banner-note').textContent = s.bannerNote;
+      document.getElementById('footer-copy').textContent = `© 2026 ${s.shopName}`;
+
+      const viberUrl = formatViberChatUrl(s.viberNumber);
+      const cleanTg = String(s.telegramUsername || '').replace(/^@/, '').trim();
+      document.getElementById('banner-viber-link').href = viberUrl || '#';
+      document.getElementById('banner-telegram-link').href = cleanTg ? `https://t.me/${encodeURIComponent(cleanTg)}` : '#';
+
+      document.getElementById('shop-view').classList.toggle('hidden', isAdminView);
+      document.getElementById('admin-view').classList.toggle('hidden', !isAdminView);
+      document.getElementById('toggle-admin-label').textContent = isAdminView ? 'ဆိုင်ကြည့်မည်' : 'Admin';
+    }
+
+    function getCategories() {
+      const set = new Set();
+      appData.products.forEach(p => { if (p.category && p.category.trim()) set.add(p.category.trim()); });
+      return Array.from(set);
+    }
+
+    function renderCategories() {
+      const cats = ['အားလုံး', ...getCategories()];
+      const container = document.getElementById('category-filters');
+      container.innerHTML = cats.map(cat => {
+        const active = selectedCategory === cat;
+        return `<button data-cat="${escapeHtml(cat)}" class="cat-chip shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium border transition ${active ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'}">${escapeHtml(cat)}</button>`;
+      }).join('');
+
+      container.querySelectorAll('.cat-chip').forEach(btn => {
+        btn.addEventListener('click', () => {
+          selectedCategory = btn.dataset.cat;
+          renderCategories();
+          renderProducts();
+        });
+      });
+
+      // Update datalist for product modal
+      document.getElementById('category-suggestions').innerHTML = getCategories()
+        .map(c => `<option value="${escapeHtml(c)}">`).join('');
+    }
+
+    function renderProducts() {
+      const grid = document.getElementById('product-grid');
+      const empty = document.getElementById('empty-products-state');
+      const q = searchQuery.trim().toLowerCase();
+
+      const filtered = appData.products.filter(p => {
+        const matchCat = selectedCategory === 'အားလုံး' || p.category === selectedCategory;
+        const matchQ = !q || p.name.toLowerCase().includes(q) || (p.description || '').toLowerCase().includes(q) || (p.category || '').toLowerCase().includes(q);
+        return matchCat && matchQ;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+
+      grid.innerHTML = filtered.map(p => {
+        const qtyInCart = cart[p.id] || 0;
+        const imgSrc = p.image || makeProductArt('#64748b', '#94a3b8', '📦', 'Product');
+        return `
+          <article class="bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition overflow-hidden flex flex-col">
+            <div class="relative aspect-[5/4] bg-slate-100 overflow-hidden">
+              <img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(p.name)}" class="w-full h-full object-cover" />
+              ${p.category ? `<span class="absolute top-2 left-2 text-[10px] sm:text-[11px] font-medium px-2 py-0.5 rounded-full bg-white/90 text-slate-700 shadow-sm">${escapeHtml(p.category)}</span>` : ''}
+              ${!p.inStock ? `<div class="absolute inset-0 bg-slate-900/50 flex items-center justify-center"><span class="px-3 py-1 rounded-full bg-rose-600 text-white text-xs font-bold">ပစ္စည်းကုန်</span></div>` : ''}
+            </div>
+            <div class="p-3 sm:p-4 flex-1 flex flex-col">
+              <h3 class="text-sm font-bold text-slate-900 line-clamp-2 leading-snug">${escapeHtml(p.name)}</h3>
+              ${p.description ? `<p class="text-[11px] sm:text-xs text-slate-500 mt-1 line-clamp-2">${escapeHtml(p.description)}</p>` : ''}
+              <div class="mt-auto pt-3 space-y-2.5">
+                <p class="text-sm sm:text-base font-bold text-indigo-700">${formatMMK(p.price)}</p>
+                ${!p.inStock
+                  ? `<button disabled class="w-full py-2 rounded-xl bg-slate-100 text-slate-400 text-xs font-semibold cursor-not-allowed">မှာလို့မရသေးပါ</button>`
+                  : qtyInCart > 0
+                    ? `<div class="flex items-center justify-between bg-indigo-50 border border-indigo-200 rounded-xl p-1">
+                        <button data-dec="${escapeHtml(p.id)}" class="qty-dec w-7 h-7 rounded-lg bg-white text-indigo-700 hover:bg-indigo-100 font-bold flex items-center justify-center shadow-sm transition">-</button>
+                        <span class="text-xs sm:text-sm font-bold text-indigo-800">${qtyInCart} ခု</span>
+                        <button data-inc="${escapeHtml(p.id)}" class="qty-inc w-7 h-7 rounded-lg bg-indigo-600 text-white hover:bg-indigo-700 font-bold flex items-center justify-center shadow-sm transition">+</button>
+                      </div>`
+                    : `<button data-add="${escapeHtml(p.id)}" class="add-cart-btn w-full inline-flex items-center justify-center gap-1.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition">
+                        <i data-lucide="plus" class="w-3.5 h-3.5"></i> ခြင်းတောင်းထဲထည့်
+                      </button>`
+                }
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      grid.querySelectorAll('.add-cart-btn').forEach(btn => {
+        btn.addEventListener('click', () => updateCartQty(btn.dataset.add, 1, true));
+      });
+      grid.querySelectorAll('.qty-inc').forEach(btn => {
+        btn.addEventListener('click', () => updateCartQty(btn.dataset.inc, 1, false));
+      });
+      grid.querySelectorAll('.qty-dec').forEach(btn => {
+        btn.addEventListener('click', () => updateCartQty(btn.dataset.dec, -1, false));
+      });
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function updateCartQty(productId, delta, showAddedToast) {
+      const current = cart[productId] || 0;
+      const next = current + delta;
+      if (next <= 0) {
+        delete cart[productId];
+      } else {
+        cart[productId] = next;
+        if (showAddedToast) showToast('ခြင်းတောင်းထဲ ထည့်ပြီးပါပြီ');
+      }
+      renderProducts();
+      renderCart();
+    }
+
+    function removeFromCart(productId) {
+      delete cart[productId];
+      renderProducts();
+      renderCart();
+      showToast('ပစ္စည်းကို ခြင်းတောင်းမှ ဖယ်ရှားလိုက်ပါပြီ');
+    }
+
+    function getCartItemsDetailed() {
+      const items = [];
+      Object.keys(cart).forEach(id => {
+        const prod = appData.products.find(p => p.id === id);
+        if (prod) {
+          items.push({ product: prod, qty: cart[id], lineTotal: prod.price * cart[id] });
+        } else {
+          delete cart[id];
+        }
+      });
+      return items;
+    }
+
+    function renderCart() {
+      const items = getCartItemsDetailed();
+      const totalCount = items.reduce((sum, i) => sum + i.qty, 0);
+      const totalPrice = items.reduce((sum, i) => sum + i.lineTotal, 0);
+
+      document.getElementById('cart-badge').textContent = totalCount;
+      document.getElementById('cart-drawer-count').textContent = totalCount;
+      document.getElementById('cart-total-price').textContent = formatMMK(totalPrice);
+
+      const listEl = document.getElementById('cart-items-list');
+      const emptyEl = document.getElementById('cart-empty-state');
+      const formBox = document.getElementById('checkout-form-box');
+      const footerEl = document.getElementById('cart-footer');
+
+      if (items.length === 0) {
+        listEl.innerHTML = '';
+        emptyEl.classList.remove('hidden');
+        formBox.classList.add('hidden');
+        footerEl.classList.add('hidden');
+        return;
+      }
+
+      emptyEl.classList.add('hidden');
+      formBox.classList.remove('hidden');
+      footerEl.classList.remove('hidden');
+
+      listEl.innerHTML = items.map(({ product, qty, lineTotal }) => `
+        <div class="flex gap-3 p-2.5 rounded-xl border border-slate-200 bg-white">
+          <img src="${escapeHtml(product.image || makeProductArt('#64748b', '#94a3b8', '📦', 'Item'))}" alt="${escapeHtml(product.name)}" class="w-16 h-16 rounded-lg object-cover shrink-0 bg-slate-100" />
+          <div class="flex-1 min-w-0 flex flex-col justify-between">
+            <div class="flex items-start justify-between gap-2">
+              <p class="text-xs sm:text-sm font-bold text-slate-900 line-clamp-2 leading-tight">${escapeHtml(product.name)}</p>
+              <button data-remove="${escapeHtml(product.id)}" class="cart-remove text-slate-400 hover:text-rose-600 p-0.5 transition" title="ဖယ်ရှားမည်">
+                <i data-lucide="trash-2" class="w-4 h-4"></i>
+              </button>
+            </div>
+            <div class="flex items-center justify-between mt-2">
+              <div class="inline-flex items-center gap-2 bg-slate-100 rounded-lg p-0.5">
+                <button data-dec="${escapeHtml(product.id)}" class="cart-dec w-6 h-6 rounded-md bg-white text-slate-700 font-bold text-xs shadow-sm hover:bg-slate-200">-</button>
+                <span class="text-xs font-bold text-slate-800 min-w-[18px] text-center">${qty}</span>
+                <button data-inc="${escapeHtml(product.id)}" class="cart-inc w-6 h-6 rounded-md bg-indigo-600 text-white font-bold text-xs shadow-sm hover:bg-indigo-700">+</button>
+              </div>
+              <span class="text-xs sm:text-sm font-bold text-indigo-700">${formatMMK(lineTotal)}</span>
+            </div>
+          </div>
+        </div>
+      `).join('');
+
+      listEl.querySelectorAll('.cart-inc').forEach(b => b.addEventListener('click', () => updateCartQty(b.dataset.inc, 1, false)));
+      listEl.querySelectorAll('.cart-dec').forEach(b => b.addEventListener('click', () => updateCartQty(b.dataset.dec, -1, false)));
+      listEl.querySelectorAll('.cart-remove').forEach(b => b.addEventListener('click', () => removeFromCart(b.dataset.remove)));
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function buildOrderMessage() {
+      const items = getCartItemsDetailed();
+      if (items.length === 0) return '';
+      const total = items.reduce((s, i) => s + i.lineTotal, 0);
+      const name = document.getElementById('cust-name').value.trim();
+      const phone = document.getElementById('cust-phone').value.trim();
+      const address = document.getElementById('cust-address').value.trim();
+      const note = document.getElementById('cust-note').value.trim();
+
+      let lines = [
+        `🛒 အော်ဒါအသစ် (${appData.settings.shopName})`,
+        `--------------------`
+      ];
+      items.forEach((item, idx) => {
+        lines.push(`${idx + 1}. ${item.product.name} x ${item.qty} = ${formatMMK(item.lineTotal)}`);
+      });
+      lines.push(`--------------------`);
+      lines.push(`💰 စုစုပေါင်း: ${formatMMK(total)}`);
+      if (name) lines.push(`👤 အမည်: ${name}`);
+      if (phone) lines.push(`📞 ဖုန်း: ${phone}`);
+      if (address) lines.push(`📍 လိပ်စာ: ${address}`);
+      if (note) lines.push(`📝 မှတ်ချက်: ${note}`);
+      return lines.join('\n');
+    }
+
+    function openOrderModal(channel) {
+      const msg = buildOrderMessage();
+      if (!msg) return;
+      copyText(msg);
+
+      const modal = document.getElementById('order-modal');
+      const title = document.getElementById('order-modal-title');
+      const link = document.getElementById('order-modal-open-link');
+      const label = document.getElementById('order-modal-open-label');
+      document.getElementById('order-modal-text').textContent = msg;
+
+      if (channel === 'viber') {
+        const viberUrl = formatViberChatUrl(appData.settings.viberNumber);
+        const normNum = normalizeViberNumber(appData.settings.viberNumber);
+        title.textContent = normNum ? `Viber (${normNum}) မှ အော်ဒါပို့ရန်` : 'Viber မှ အော်ဒါပို့ရန်';
+        label.textContent = 'Viber ဖွင့်မည်';
+        link.href = viberUrl || ('viber://forward?text=' + encodeURIComponent(msg));
+        link.className = 'flex-1 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-sm font-semibold transition';
+      } else {
+        const tg = String(appData.settings.telegramUsername || '').replace(/^@/, '').trim();
+        title.textContent = 'Telegram မှ အော်ဒါပို့ရန်';
+        label.textContent = 'Telegram ဖွင့်မည်';
+        link.href = tg
+          ? `https://t.me/${encodeURIComponent(tg)}?text=${encodeURIComponent(msg)}`
+          : `https://t.me/share/url?url=&text=${encodeURIComponent(msg)}`;
+        link.className = 'flex-1 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-600 text-white text-sm font-semibold transition';
+      }
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      showToast('အော်ဒါစာသား Copy ကူးပြီးပါပြီ');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // ================= ADMIN RENDERING =================
+    function renderAdminProducts() {
+      document.getElementById('admin-product-count').textContent = appData.products.length;
+      const tbody = document.getElementById('admin-product-tbody');
+
+      if (appData.products.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" class="px-4 py-10 text-center text-slate-500 text-sm">ပစ္စည်းမရှိသေးပါ။ "ပစ္စည်းအသစ်ထည့်မည်" ကို နှိပ်ပြီး ထည့်ပါ။</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = appData.products.map(p => `
+        <tr class="hover:bg-slate-50 transition">
+          <td class="px-4 py-3">
+            <div class="flex items-center gap-3 min-w-[180px]">
+              <img src="${escapeHtml(p.image || makeProductArt('#64748b', '#94a3b8', '📦', 'Item'))}" alt="${escapeHtml(p.name)}" class="w-11 h-11 rounded-lg object-cover border border-slate-200 shrink-0" />
+              <div class="min-w-0">
+                <p class="font-semibold text-slate-900 truncate max-w-[200px]">${escapeHtml(p.name)}</p>
+                <p class="text-xs text-slate-500 truncate max-w-[200px]">${escapeHtml(p.description || '')}</p>
+              </div>
+            </div>
+          </td>
+          <td class="px-4 py-3 text-xs text-slate-600 whitespace-nowrap">${escapeHtml(p.category || '-')}</td>
+          <td class="px-4 py-3 font-bold text-indigo-700 whitespace-nowrap">${formatMMK(p.price)}</td>
+          <td class="px-4 py-3 whitespace-nowrap">
+            <button data-toggle-stock="${escapeHtml(p.id)}" class="toggle-stock-btn px-2.5 py-1 rounded-full text-[11px] font-semibold transition ${p.inStock ? 'bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100' : 'bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100'}">
+              ${p.inStock ? 'ရနိုင်သည်' : 'ပစ္စည်းကုန်'}
+            </button>
+          </td>
+          <td class="px-4 py-3 text-right whitespace-nowrap">
+            <div class="inline-flex items-center gap-1.5">
+              <button data-edit="${escapeHtml(p.id)}" class="edit-prod-btn px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-indigo-50 hover:text-indigo-700 hover:border-indigo-200 text-xs font-medium text-slate-700 transition">ပြင်မည်</button>
+              <button data-del="${escapeHtml(p.id)}" class="del-prod-btn p-1.5 rounded-lg border border-slate-200 bg-white hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200 text-slate-500 transition" title="ဖျက်မည်">
+                <i data-lucide="trash-2" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </td>
+        </tr>
+      `).join('');
+
+      tbody.querySelectorAll('.toggle-stock-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const p = appData.products.find(x => x.id === btn.dataset.toggleStock);
+          if (p) {
+            p.inStock = !p.inStock;
+            if (!p.inStock) delete cart[p.id];
+            saveData();
+            syncProductToCloud(p);
+            renderAll();
+            showToast('လက်ကျန်အခြေအနေ ပြောင်းပြီးပါပြီ');
+          }
+        });
+      });
+
+      tbody.querySelectorAll('.edit-prod-btn').forEach(btn => {
+        btn.addEventListener('click', () => openProductModal(btn.dataset.edit));
+      });
+
+      tbody.querySelectorAll('.del-prod-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const p = appData.products.find(x => x.id === btn.dataset.del);
+          if (!p) return;
+          pendingDeleteId = p.id;
+          document.getElementById('confirm-modal-message').textContent = `"${p.name}" ကို ဆိုင်စာရင်းမှ ဖျက်လိုက်မှာ သေချာပါသလား?`;
+          const cm = document.getElementById('confirm-modal');
+          cm.classList.remove('hidden');
+          cm.classList.add('flex');
+        });
+      });
+    }
+
+    function populateSettingsForm() {
+      const s = appData.settings;
+      document.getElementById('setting-shop-name').value = s.shopName || '';
+      document.getElementById('setting-viber').value = s.viberNumber || '';
+      document.getElementById('setting-telegram').value = s.telegramUsername || '';
+      document.getElementById('setting-note').value = s.bannerNote || '';
+      document.getElementById('setting-pin').value = s.adminPin || '1234';
+    }
+
+    // ================= PRODUCT MODAL =================
+    function setModalPreview(src) {
+      const img = document.getElementById('prod-img-preview');
+      const ph = document.getElementById('prod-img-placeholder');
+      if (src) {
+        img.src = src;
+        img.classList.remove('hidden');
+        ph.classList.add('hidden');
+      } else {
+        img.src = '';
+        img.classList.add('hidden');
+        ph.classList.remove('hidden');
+      }
+    }
+
+    function openProductModal(productId = null) {
+      uploadedImageDataUrl = '';
+      document.getElementById('prod-img-file').value = '';
+
+      if (productId) {
+        const p = appData.products.find(x => x.id === productId);
+        if (!p) return;
+        document.getElementById('product-modal-title').textContent = 'ပစ္စည်းအချက်အလက် ပြင်ဆင်မည်';
+        document.getElementById('prod-id').value = p.id;
+        document.getElementById('prod-name').value = p.name;
+        document.getElementById('prod-price').value = p.price;
+        document.getElementById('prod-category').value = p.category || '';
+        document.getElementById('prod-desc').value = p.description || '';
+        document.getElementById('prod-instock').checked = !!p.inStock;
+        document.getElementById('prod-img-url').value = (p.image && p.image.startsWith('http')) ? p.image : '';
+        uploadedImageDataUrl = p.image || '';
+        setModalPreview(p.image || '');
+      } else {
+        document.getElementById('product-modal-title').textContent = 'ပစ္စည်းအသစ်ထည့်မည်';
+        document.getElementById('product-form').reset();
+        document.getElementById('prod-id').value = '';
+        document.getElementById('prod-instock').checked = true;
+        setModalPreview('');
+      }
+
+      const pm = document.getElementById('product-modal');
+      pm.classList.remove('hidden');
+      pm.classList.add('flex');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function closeProductModal() {
+      const pm = document.getElementById('product-modal');
+      pm.classList.add('hidden');
+      pm.classList.remove('flex');
+    }
+
+    // Compress uploaded image via canvas so it fits neatly in localStorage
+    function compressImageFile(file, callback) {
+      const reader = new FileReader();
+      reader.onload = e => {
+        const img = new Image();
+        img.onload = () => {
+          const maxW = 600;
+          const scale = Math.min(1, maxW / img.width);
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          callback(canvas.toDataURL('image/jpeg', 0.78));
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    // ================= DRAWER & MODAL HELPERS =================
+    function openCartDrawer() {
+      document.getElementById('cart-backdrop').classList.remove('hidden');
+      document.getElementById('cart-drawer').classList.remove('translate-x-full');
+    }
+    function closeCartDrawer() {
+      document.getElementById('cart-backdrop').classList.add('hidden');
+      document.getElementById('cart-drawer').classList.add('translate-x-full');
+    }
+
+    // ================= EVENT LISTENERS =================
+    document.getElementById('banner-viber-link').addEventListener('click', (e) => {
+      const normNum = normalizeViberNumber(appData.settings.viberNumber);
+      if (normNum) {
+        copyText(normNum);
+        showToast(`Viber နံပါတ် (${normNum}) Copy ကူးပြီးပါပြီ`);
+      } else {
+        e.preventDefault();
+      }
+    });
+    function checkSecretAdminMode() {
+      const search = window.location.search || '';
+      const hash = window.location.hash || '';
+      const params = new URLSearchParams(search);
+      return params.has('admin') || hash.toLowerCase().includes('admin');
+    }
+
+    function revealAdminAccess(openLogin) {
+      const btn = document.getElementById('toggle-admin-btn');
+      btn.classList.remove('hidden');
+      btn.classList.add('inline-flex');
+      if (openLogin && !isAdminAuthenticated) {
+        document.getElementById('admin-pin-input').value = '';
+        document.getElementById('admin-login-error').classList.add('hidden');
+        const lm = document.getElementById('admin-login-modal');
+        lm.classList.remove('hidden');
+        lm.classList.add('flex');
+      }
+    }
+
+    let brandTapCount = 0;
+    let brandTapTimer = null;
+    document.getElementById('brand-btn').addEventListener('click', () => {
+      if (isAdminView) {
+        isAdminView = false;
+        renderHeaderAndBanner();
+        return;
+      }
+      brandTapCount++;
+      clearTimeout(brandTapTimer);
+      brandTapTimer = setTimeout(() => { brandTapCount = 0; }, 2200);
+      if (brandTapCount >= 5) {
+        brandTapCount = 0;
+        revealAdminAccess(true);
+      }
+    });
+
+    document.getElementById('open-cart-btn').addEventListener('click', openCartDrawer);
+    document.getElementById('close-cart-btn').addEventListener('click', closeCartDrawer);
+    document.getElementById('cart-backdrop').addEventListener('click', closeCartDrawer);
+
+    document.getElementById('search-input').addEventListener('input', e => {
+      searchQuery = e.target.value;
+      renderProducts();
+    });
+
+    // Admin toggle & login
+    document.getElementById('toggle-admin-btn').addEventListener('click', () => {
+      if (isAdminView) {
+        isAdminView = false;
+        renderHeaderAndBanner();
+        return;
+      }
+      if (isAdminAuthenticated) {
+        isAdminView = true;
+        renderAll();
+      } else {
+        document.getElementById('admin-pin-input').value = '';
+        document.getElementById('admin-login-error').classList.add('hidden');
+        const lm = document.getElementById('admin-login-modal');
+        lm.classList.remove('hidden');
+        lm.classList.add('flex');
+      }
+    });
+
+    document.getElementById('close-login-modal').addEventListener('click', () => {
+      const lm = document.getElementById('admin-login-modal');
+      lm.classList.add('hidden');
+      lm.classList.remove('flex');
+    });
+
+    document.getElementById('admin-login-form').addEventListener('submit', e => {
+      e.preventDefault();
+      const pin = document.getElementById('admin-pin-input').value.trim();
+      if (pin === String(appData.settings.adminPin || '1234')) {
+        isAdminAuthenticated = true;
+        isAdminView = true;
+        const lm = document.getElementById('admin-login-modal');
+        lm.classList.add('hidden');
+        lm.classList.remove('flex');
+        renderAll();
+        showToast('Admin စနစ်သို့ ဝင်ရောက်ပြီးပါပြီ');
+      } else {
+        document.getElementById('admin-login-error').classList.remove('hidden');
+      }
+    });
+
+    document.getElementById('admin-back-shop-btn').addEventListener('click', () => {
+      isAdminView = false;
+      renderHeaderAndBanner();
+    });
+
+    // Admin tabs
+    document.querySelectorAll('.admin-tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const tab = btn.dataset.adminTab;
+        document.querySelectorAll('.admin-tab-btn').forEach(b => {
+          const active = b.dataset.adminTab === tab;
+          b.className = `admin-tab-btn px-4 py-2.5 text-sm border-b-2 transition ${active ? 'font-semibold border-indigo-600 text-indigo-600' : 'font-medium border-transparent text-slate-500 hover:text-slate-700'}`;
+        });
+        document.getElementById('admin-tab-products').classList.toggle('hidden', tab !== 'products');
+        document.getElementById('admin-tab-settings').classList.toggle('hidden', tab !== 'settings');
+        document.getElementById('admin-tab-cloud').classList.toggle('hidden', tab !== 'cloud');
+      });
+    });
+
+    // Add / Edit Product
+    document.getElementById('admin-add-product-btn').addEventListener('click', () => openProductModal(null));
+    document.getElementById('close-product-modal').addEventListener('click', closeProductModal);
+    document.getElementById('cancel-product-modal').addEventListener('click', closeProductModal);
+
+    document.getElementById('prod-img-file').addEventListener('change', e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      compressImageFile(file, dataUrl => {
+        uploadedImageDataUrl = dataUrl;
+        document.getElementById('prod-img-url').value = '';
+        setModalPreview(dataUrl);
+      });
+    });
+
+    document.getElementById('prod-img-url').addEventListener('input', e => {
+      const url = e.target.value.trim();
+      if (url) {
+        uploadedImageDataUrl = url;
+        setModalPreview(url);
+      }
+    });
+
+    document.getElementById('product-form').addEventListener('submit', e => {
+      e.preventDefault();
+      const id = document.getElementById('prod-id').value;
+      const name = document.getElementById('prod-name').value.trim();
+      const price = Math.max(0, Number(document.getElementById('prod-price').value) || 0);
+      const category = document.getElementById('prod-category').value.trim() || 'အခြား';
+      const description = document.getElementById('prod-desc').value.trim();
+      const inStock = document.getElementById('prod-instock').checked;
+      const urlInput = document.getElementById('prod-img-url').value.trim();
+      const image = urlInput || uploadedImageDataUrl || makeProductArt('#4f46e5', '#818cf8', '🛍️', name.slice(0, 12));
+
+      let savedItem = null;
+      if (id) {
+        savedItem = { id, name, price, category, description, inStock, image, updatedAt: Date.now() };
+        const idx = appData.products.findIndex(p => p.id === id);
+        if (idx >= 0) {
+          appData.products[idx] = savedItem;
+        }
+        showToast('ပစ္စည်းအချက်အလက် ပြင်ဆင်ပြီးပါပြီ');
+      } else {
+        savedItem = {
+          id: 'p_' + Date.now(),
+          name, price, category, description, inStock, image, updatedAt: Date.now()
+        };
+        appData.products.unshift(savedItem);
+        showToast('ပစ္စည်းအသစ် ထည့်ပြီးပါပြီ');
+      }
+      saveData();
+      syncProductToCloud(savedItem);
+      closeProductModal();
+      renderAll();
+    });
+
+    // Delete confirm modal
+    document.getElementById('confirm-cancel-btn').addEventListener('click', () => {
+      pendingDeleteId = null;
+      const cm = document.getElementById('confirm-modal');
+      cm.classList.add('hidden');
+      cm.classList.remove('flex');
+    });
+    document.getElementById('confirm-ok-btn').addEventListener('click', () => {
+      if (pendingDeleteId) {
+        const delId = pendingDeleteId;
+        appData.products = appData.products.filter(p => p.id !== delId);
+        delete cart[delId];
+        saveData();
+        deleteProductFromCloud(delId);
+        renderAll();
+        showToast('ပစ္စည်းကို ဖျက်ပြီးပါပြီ');
+      }
+      pendingDeleteId = null;
+      const cm = document.getElementById('confirm-modal');
+      cm.classList.add('hidden');
+      cm.classList.remove('flex');
+    });
+
+    // Settings form
+    document.getElementById('settings-form').addEventListener('submit', e => {
+      e.preventDefault();
+      appData.settings.shopName = document.getElementById('setting-shop-name').value.trim() || 'အွန်လိုင်းဆိုင်';
+      appData.settings.viberNumber = document.getElementById('setting-viber').value.trim();
+      appData.settings.telegramUsername = document.getElementById('setting-telegram').value.trim();
+      appData.settings.bannerNote = document.getElementById('setting-note').value.trim();
+      appData.settings.adminPin = document.getElementById('setting-pin').value.trim() || '1234';
+      saveData();
+      syncSettingsToCloud();
+      renderAll();
+      showToast('ဆိုင်အချက်အလက်များ သိမ်းဆည်းပြီးပါပြီ');
+    });
+
+    // Export / Import / Reset
+    document.getElementById('export-json-btn').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(appData, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'myanmar-shop-backup.json';
+      a.click();
+      showToast('Backup file ထုတ်ပြီးပါပြီ');
+    });
+
+    document.getElementById('import-json-input').addEventListener('change', e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          if (parsed && parsed.settings && Array.isArray(parsed.products)) {
+            appData = parsed;
+            saveData();
+            renderAll();
+            showToast('Backup ဒေတာ ပြန်တင်ပြီးပါပြီ');
+          } else {
+            showToast('ဖိုင်ပုံစံ မမှန်ပါ');
+          }
+        } catch (err) {
+          showToast('JSON ဖိုင် ဖတ်မရပါ');
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    document.getElementById('reset-demo-btn').addEventListener('click', () => {
+      appData = JSON.parse(JSON.stringify(DEFAULT_DATA));
+      cart = {};
+      saveData();
+      renderAll();
+      showToast('နမူနာဒေတာအတိုင်း ပြန်ထားပြီးပါပြီ');
+    });
+
+    // Order actions
+    document.getElementById('order-viber-btn').addEventListener('click', () => openOrderModal('viber'));
+    document.getElementById('order-telegram-btn').addEventListener('click', () => openOrderModal('telegram'));
+    document.getElementById('copy-order-btn').addEventListener('click', () => {
+      const msg = buildOrderMessage();
+      if (msg) {
+        copyText(msg);
+        showToast('အော်ဒါစာသား Copy ကူးပြီးပါပြီ');
+      }
+    });
+
+    document.getElementById('close-order-modal').addEventListener('click', () => {
+      const om = document.getElementById('order-modal');
+      om.classList.add('hidden');
+      om.classList.remove('flex');
+    });
+    document.getElementById('order-modal-copy-again').addEventListener('click', () => {
+      const msg = document.getElementById('order-modal-text').textContent;
+      copyText(msg);
+      showToast('အော်ဒါစာသား Copy ကူးပြီးပါပြီ');
+    });
+
+    // ================= FIREBASE CLOUD SYNC =================
+    function loadSavedFirebaseConfig() {
+      if (EMBEDDED_FIREBASE_CONFIG && EMBEDDED_FIREBASE_CONFIG.apiKey) {
+        return EMBEDDED_FIREBASE_CONFIG;
+      }
+      try {
+        const raw = localStorage.getItem(FB_CONFIG_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.apiKey && parsed.projectId) return parsed;
+        }
+      } catch (e) {}
+      return null;
+    }
+
+    function parseFirebaseConfigInput(raw) {
+      const text = String(raw || '').trim();
+      if (!text) return null;
+      // Try straight JSON first
+      try {
+        const obj = JSON.parse(text);
+        if (obj && obj.apiKey && obj.projectId) return obj;
+      } catch (e) {}
+      // Extract keys from JS object literal snippet (const firebaseConfig = { apiKey: "..." })
+      const keys = ['apiKey', 'authDomain', 'projectId', 'storageBucket', 'messagingSenderId', 'appId'];
+      const out = {};
+      keys.forEach(k => {
+        const re = new RegExp(`["']?${k}["']?\s*:\s*["']([^"']+)["']`);
+        const m = text.match(re);
+        if (m) out[k] = m[1].trim();
+      });
+      if (out.apiKey && out.projectId) return out;
+      return null;
+    }
+
+    function updateCloudUI() {
+      const dot = document.getElementById('cloud-status-dot');
+      const badge = document.getElementById('cloud-status-badge');
+      const panelBadge = document.getElementById('cloud-panel-badge');
+      const pushBtn = document.getElementById('push-cloud-btn');
+      const discBtn = document.getElementById('disconnect-firebase-btn');
+      const footerStatus = document.getElementById('footer-sync-status');
+
+      if (fbConnected) {
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-500';
+        badge.className = 'text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200';
+        badge.textContent = 'Live Cloud Connected';
+        panelBadge.className = 'shrink-0 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200';
+        panelBadge.textContent = 'ချိတ်ဆက်ပြီးပါပြီ (Live)';
+        pushBtn.classList.remove('hidden');
+        discBtn.classList.remove('hidden');
+        footerStatus.textContent = 'ဈေးနှုန်းနှင့် ပစ္စည်းစာရင်း အချိန်နှင့်တပြေးညီ Update ဖြစ်ပါသည်။';
+      } else {
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-500';
+        badge.className = 'text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200';
+        badge.textContent = 'Local Demo Mode';
+        panelBadge.className = 'shrink-0 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-200';
+        panelBadge.textContent = 'မချိတ်ရသေးပါ';
+        pushBtn.classList.add('hidden');
+        discBtn.classList.add('hidden');
+        footerStatus.textContent = 'Viber & Telegram ဖြင့် အလွယ်တကူ မှာယူနိုင်ပါသည်။';
+      }
+    }
+
+    function connectFirebase(config, isManual) {
+      const errEl = document.getElementById('cloud-error-msg');
+      errEl.classList.add('hidden');
+
+      if (!window.firebase || !firebase.firestore) {
+        errEl.textContent = 'Firebase SDK မတင်နိုင်ပါ။ အင်တာနက်ချိတ်ဆက်မှုကို စစ်ပေးပါ။';
+        errEl.classList.remove('hidden');
+        return false;
+      }
+
+      try {
+        if (fbUnsubProducts) { fbUnsubProducts(); fbUnsubProducts = null; }
+        if (fbUnsubSettings) { fbUnsubSettings(); fbUnsubSettings = null; }
+
+        if (!firebase.apps.length) {
+          firebase.initializeApp(config);
+        } else {
+          const existing = firebase.app();
+          if (existing.options.projectId !== config.projectId) {
+            firebase.app().delete().then(() => {
+              firebase.initializeApp(config);
+              attachFirestoreListeners(config, isManual);
+            });
+            return true;
+          }
+        }
+        attachFirestoreListeners(config, isManual);
+        return true;
+      } catch (err) {
+        errEl.textContent = 'ချိတ်ဆက်မှု မအောင်မြင်ပါ: ' + (err.message || err);
+        errEl.classList.remove('hidden');
+        fbConnected = false;
+        updateCloudUI();
+        return false;
+      }
+    }
+
+    function attachFirestoreListeners(config, isManual) {
+      const errEl = document.getElementById('cloud-error-msg');
+      fbDb = firebase.firestore();
+      fbConfig = config;
+      try { localStorage.setItem(FB_CONFIG_KEY, JSON.stringify(config)); } catch (e) {}
+
+      fbUnsubSettings = fbDb.collection('shop').doc('settings').onSnapshot(doc => {
+        fbConnected = true;
+        updateCloudUI();
+        if (doc.exists) {
+          const remote = doc.data();
+          if (remote && typeof remote === 'object') {
+            appData.settings = { ...appData.settings, ...remote };
+            saveData();
+            renderHeaderAndBanner();
+            populateSettingsForm();
+          }
+        }
+      }, err => {
+        errEl.textContent = 'Firestore ဖတ်ခွင့်မရှိပါ (Rules ကိုစစ်ပေးပါ): ' + (err.message || '');
+        errEl.classList.remove('hidden');
+      });
+
+      fbUnsubProducts = fbDb.collection('products').orderBy('updatedAt', 'desc').onSnapshot(snapshot => {
+        fbConnected = true;
+        updateCloudUI();
+        if (!snapshot.empty) {
+          const items = [];
+          snapshot.forEach(d => {
+            items.push({ id: d.id, ...d.data() });
+          });
+          appData.products = items;
+          saveData();
+          renderCategories();
+          renderProducts();
+          renderCart();
+          renderAdminProducts();
+        }
+        if (isManual) {
+          showToast('Firebase Cloud နဲ့ အောင်မြင်စွာ ချိတ်ဆက်ပြီးပါပြီ');
+          isManual = false;
+        }
+      }, err => {
+        errEl.textContent = 'Firestore Products ဖတ်မရပါ: ' + (err.message || '');
+        errEl.classList.remove('hidden');
+      });
+    }
+
+    function syncProductToCloud(product) {
+      if (!fbDb || !fbConnected || !product || !product.id) return;
+      fbDb.collection('products').doc(product.id).set({
+        name: product.name,
+        price: product.price,
+        category: product.category || 'အခြား',
+        description: product.description || '',
+        image: product.image || '',
+        inStock: !!product.inStock,
+        updatedAt: product.updatedAt || Date.now()
+      }).catch(err => {
+        showToast('Cloud သိမ်းဆည်းမှု မအောင်မြင်ပါ: ' + (err.message || ''));
+      });
+    }
+
+    function deleteProductFromCloud(productId) {
+      if (!fbDb || !fbConnected || !productId) return;
+      fbDb.collection('products').doc(productId).delete().catch(err => {
+        showToast('Cloud မှ ဖျက်မရပါ: ' + (err.message || ''));
+      });
+    }
+
+    function syncSettingsToCloud() {
+      if (!fbDb || !fbConnected) return;
+      fbDb.collection('shop').doc('settings').set(appData.settings).catch(err => {
+        showToast('Cloud Settings မသိမ်းနိုင်ပါ: ' + (err.message || ''));
+      });
+    }
+
+    document.getElementById('connect-firebase-btn').addEventListener('click', () => {
+      const raw = document.getElementById('firebase-config-input').value;
+      const cfg = parseFirebaseConfigInput(raw);
+      const errEl = document.getElementById('cloud-error-msg');
+      if (!cfg) {
+        errEl.textContent = 'Firebase Config ပုံစံ မမှန်ပါ။ apiKey နဲ့ projectId ပါအောင် ထည့်ပေးပါ။';
+        errEl.classList.remove('hidden');
+        return;
+      }
+      connectFirebase(cfg, true);
+    });
+
+    document.getElementById('push-cloud-btn').addEventListener('click', async () => {
+      if (!fbDb || !fbConnected) return;
+      try {
+        await fbDb.collection('shop').doc('settings').set(appData.settings);
+        const batch = fbDb.batch();
+        appData.products.forEach((p, idx) => {
+          const ref = fbDb.collection('products').doc(p.id);
+          batch.set(ref, {
+            name: p.name,
+            price: p.price,
+            category: p.category || 'အခြား',
+            description: p.description || '',
+            image: p.image || '',
+            inStock: !!p.inStock,
+            updatedAt: p.updatedAt || (Date.now() - idx * 10)
+          });
+        });
+        await batch.commit();
+        showToast('လက်ရှိပစ္စည်းများအားလုံး Cloud ပေါ် တင်ပြီးပါပြီ');
+      } catch (err) {
+        showToast('Cloud တင်မရပါ: ' + (err.message || err));
+      }
+    });
+
+    document.getElementById('disconnect-firebase-btn').addEventListener('click', () => {
+      if (fbUnsubProducts) { fbUnsubProducts(); fbUnsubProducts = null; }
+      if (fbUnsubSettings) { fbUnsubSettings(); fbUnsubSettings = null; }
+      fbDb = null;
+      fbConnected = false;
+      fbConfig = null;
+      try { localStorage.removeItem(FB_CONFIG_KEY); } catch (e) {}
+      updateCloudUI();
+      showToast('Cloud ချိတ်ဆက်မှု ဖြုတ်ပြီး Local Mode သို့ ပြန်ပြောင်းလိုက်ပါပြီ');
+    });
+
+    document.getElementById('copy-rules-btn').addEventListener('click', () => {
+      copyText(document.getElementById('firestore-rules-code').textContent);
+      showToast('Firestore Rules Copy ကူးပြီးပါပြီ');
+    });
+
+    document.getElementById('download-live-html-btn').addEventListener('click', () => {
+      const activeCfg = fbConfig || parseFirebaseConfigInput(document.getElementById('firebase-config-input').value);
+      let source = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+      if (activeCfg) {
+        source = source.replace(
+          'const EMBEDDED_FIREBASE_CONFIG = null;',
+          'const EMBEDDED_FIREBASE_CONFIG = ' + JSON.stringify(activeCfg) + ';'
+        );
+      }
+      const blob = new Blob([source], { type: 'text/html;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'index.html';
+      a.click();
+      showToast(activeCfg ? 'Firebase ချိတ်ဆက်ပြီးသား index.html ဒေါင်းလုဒ်ပြီးပါပြီ' : 'index.html ဖိုင် ဒေါင်းလုဒ်ပြီးပါပြီ');
+    });
+
+    // Initialize
+    if (fbConfig) {
+      document.getElementById('firebase-config-input').value = JSON.stringify(fbConfig, null, 2);
+      connectFirebase(fbConfig, false);
+    }
+    if (checkSecretAdminMode()) {
+      revealAdminAccess(false);
+    }
+    updateCloudUI();
+    renderAll();
+  </script>
+</body>
+</html>
